@@ -92,10 +92,8 @@ adb shell am start -n io.github.pixelseasons/.SeasonsActivity \
 
 ## Privacy
 
-Two things leave the TV: a forecast request to `api.met.no` every 30 minutes with your place's coordinates
-(rounded to four decimals, as MET asks), and, only while you search on the settings screen, the words you type,
-sent to Open-Meteo's geocoding service. Your place is stored on the TV and nowhere else. No accounts, no
-analytics, no other permissions.
+Pixel Seasons fetches the forecast for your place from yr every 30 minutes, and looks up place names with
+Open-Meteo when you search. Your place stays on the TV. No accounts, no tracking.
 
 ## How it is made
 
