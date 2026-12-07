@@ -1,0 +1,45 @@
+# Push a tag like v1.1 (matching versionName in app/build.gradle) and this builds the APK, signs it with the
+# project's release key from the repository secrets, and publishes it as a GitHub release.
+# Secrets: KEYSTORE_BASE64 (the release keystore, base64) and KEYSTORE_PASSWORD (its store and key password).
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: The tag matches the version
+        run: |
+          v=$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME but versionName is $v"; exit 1; }
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "::error::the KEYSTORE_BASE64 secret is not set"; exit 1; }
+          d="$RUNNER_TEMP/signing"; mkdir -p "$d"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$d/release.jks"
+          printf 'storeFile=release.jks\nstorePassword=%s\nkeyAlias=pixelseasons\nkeyPassword=%s\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" > "$d/keystore.properties"
+          echo "SEASONS_SIGNING=$d/keystore.properties" >> "$GITHUB_ENV"
+      - run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="pixel-seasons-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          sha256sum "$apk" > "$apk.sha256"
+          gh release create "$GITHUB_REF_NAME" "$apk" "$apk.sha256" --title "Pixel Seasons $GITHUB_REF_NAME" \
+            --notes "Install with \`adb install -r $apk\`, then open Pixel Seasons on the TV and choose your place. The README shows how to make it the screensaver."
+      - if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"

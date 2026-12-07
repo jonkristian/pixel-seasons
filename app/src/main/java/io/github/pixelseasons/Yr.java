@@ -21,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 final class Yr {
     private static final String TAG = "PixelSeasons";
     private static final long REFRESH_MS = 30 * 60_000L, STALE_MS = 6 * 3_600_000L;
-    private static final String AGENT = "PixelSeasons/1.0 (Android TV screensaver; +https://github.com/jonkristian/pixel-seasons)";
+    static final String AGENT = "PixelSeasons/1.0 (Android TV screensaver; +https://github.com/jonkristian/pixel-seasons)";
 
     private final SharedPreferences prefs;
     private final double lat, lon;
@@ -32,6 +32,9 @@ final class Yr {
         this.prefs = context.getSharedPreferences("yr", Context.MODE_PRIVATE);
         this.lat = lat;
         this.lon = lon;
+        // The cached weather belongs to one place: after a move it is dropped and fetched again at once.
+        String where = String.format(Locale.ROOT, "%.4f,%.4f", lat, lon);
+        if (!where.equals(prefs.getString("where", ""))) prefs.edit().clear().putString("where", where).apply();
         long at = prefs.getLong("at", 0);
         current = System.currentTimeMillis() - at < STALE_MS
                 ? Weather.fromSymbol(prefs.getString("symbol", ""), prefs.getFloat("temp", Float.NaN))

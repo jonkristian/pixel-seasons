@@ -64,6 +64,29 @@ public class SeasonsTest {
         assertEquals(Occasion.Season.SUMMER, Occasion.season(LocalDateTime.parse("2027-07-01T10:00")));
     }
 
+    @Test public void placesAreCheckedAndRounded() {
+        assertTrue(Place.valid(59.91, 10.75));
+        assertFalse(Place.valid(91, 10));
+        assertFalse(Place.valid(10, -181));
+        assertFalse(Place.valid(Double.NaN, 10));
+        assertEquals(63.4305, Place.round(63.430512), 1e-9);
+        assertEquals(59.91, Place.parse("59,91"), 1e-9);
+        assertEquals(-33.87, Place.parse(" -33.87 "), 1e-9);
+        assertTrue(Double.isNaN(Place.parse("north")));
+    }
+
+    @Test public void geocodingResultsBecomePlaces() throws Exception {
+        String json = "{\"results\":[{\"name\":\"Trondheim\",\"latitude\":63.43049,\"longitude\":10.39506,"
+                + "\"country\":\"Norway\",\"admin1\":\"Trøndelag\",\"admin2\":\"Trondheim\"},"
+                + "{\"name\":\"Nowhere\"}]}";
+        java.util.List<Geocode.Hit> hits = Geocode.parse(json);
+        assertEquals(1, hits.size());
+        assertEquals("Trøndelag, Norway", hits.get(0).detail);
+        assertEquals("Trondheim, Norway", hits.get(0).label());
+        assertEquals(63.43049, hits.get(0).lat, 1e-9);
+        assertEquals(0, Geocode.parse("{\"generationtime_ms\":0.5}").size());
+    }
+
     @Test public void everyGlyphIsFiveBySeven() {
         for (char c : "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ:°-. ".toCharArray()) {
             int on = 0;

@@ -31,38 +31,53 @@ full of small occasions. Now and then something strange passes through.
 
 ## Install
 
-You need a computer with `adb` and Docker (or JDK 17 and the Android SDK 34), and ADB debugging switched on in
-the TV's developer options.
+You need `adb` on a computer, and network or USB debugging switched on in the TV's developer options.
 
-1. **Your location.** Put it in `local.properties` in this folder (it is never committed). Two decimals,
-   about a kilometre, is plenty. Without it you get Oslo.
-   ```
-   seasons.lat=59.91
-   seasons.lon=10.75
-   ```
-2. **Build.** `./build.sh` builds inside Docker and runs the tests; with a local SDK, `./gradlew assembleRelease`.
-   The APK is `app/build/outputs/apk/release/app-release.apk`, about 30 KB.
-3. **Install and choose it as the screensaver.**
+1. **Download** `pixel-seasons-vX.Y.apk` from the [latest release](https://github.com/jonkristian/pixel-seasons/releases/latest).
+2. **Install it and make it the screensaver.**
    ```
    adb connect <tv ip>
-   adb install -r app/build/outputs/apk/release/app-release.apk
+   adb install -r pixel-seasons-vX.Y.apk
    adb shell settings put secure screensaver_components io.github.pixelseasons/.SeasonsDream
    ```
    On Android TV you can pick *Pixel Seasons* under Settings → Device Preferences → Screen saver instead. Google
-   TV and Fire TV only show their own screensavers there, which is why the `settings` line is given.
+   TV and Fire TV only list their own screensavers there, so the `settings` line does it for them.
+3. **Choose your place.** Open *Pixel Seasons* from the apps on the TV, search for your town and pick it, or type
+   coordinates. Until you do, the weather is Oslo's.
 
-   To go back: `adb shell settings delete secure screensaver_components`, or choose another screensaver in
-   Settings.
+   ![The settings screen](docs/settings.png)
+
+   Or from the computer, in one line (`name` is optional):
+   ```
+   adb shell am start -n io.github.pixelseasons/.SettingsActivity --es lat 59.91 --es lon 10.75 --es name Oslo
+   ```
+
+To go back to the TV's own screensaver: `adb shell settings delete secure screensaver_components`, or choose
+another one in Settings. Updates install over the old version with `adb install -r` and keep your place.
+
+### Build it yourself
+
+`./build.sh` builds inside Docker (nothing else to install) and runs the tests; with JDK 17 and the Android
+SDK 34, `./gradlew assembleRelease` does the same. The APK lands in `app/build/outputs/apk/release/`. It is
+signed with your own debug key, so it installs only where the release APK is not already installed (or after
+`adb uninstall io.github.pixelseasons`). The built-in place can be changed in `local.properties`:
+```
+seasons.lat=59.91
+seasons.lon=10.75
+```
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) from a version tag.
 
 ## Look around
 
-Open the *Pixel Seasons* app on the TV. The remote moves through time:
+"Preview the scene" on the settings screen opens it full screen, and the remote moves through time:
 
 | Button | Does |
 |---|---|
 | Up / Down | One hour later / earlier |
 | Left / Right | Play the previous / next surprise |
 | OK | Next weather (rain, snow, fog, thunder…), then back to yr's |
+| Menu | The settings |
 | Back | Leave |
 
 Or from a computer:
@@ -77,8 +92,10 @@ adb shell am start -n io.github.pixelseasons/.SeasonsActivity \
 
 ## Privacy
 
-The only thing that leaves the TV is one forecast request to `api.met.no` every 30 minutes, with the coordinates
-you built it with. No accounts, no analytics, no other permissions.
+Two things leave the TV: a forecast request to `api.met.no` every 30 minutes with your place's coordinates
+(rounded to four decimals, as MET asks), and, only while you search on the settings screen, the words you type,
+sent to Open-Meteo's geocoding service. Your place is stored on the TV and nowhere else. No accounts, no
+analytics, no other permissions.
 
 ## How it is made
 

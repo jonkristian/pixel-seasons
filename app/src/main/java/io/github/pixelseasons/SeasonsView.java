@@ -32,10 +32,9 @@ final class SeasonsView extends View {
 
     SeasonsView(Context context) {
         super(context);
-        double lat = Double.parseDouble(context.getString(R.string.latitude));
-        double lon = Double.parseDouble(context.getString(R.string.longitude));
-        scene = new Scene(lat, lon);
-        yr = new Yr(context, lat, lon);
+        Place place = Place.get(context);
+        scene = new Scene(place.lat, place.lon);
+        yr = new Yr(context, place.lat, place.lon);
         paint.setFilterBitmap(false);
         paint.setAntiAlias(false);
         setFocusable(false);

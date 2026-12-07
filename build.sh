@@ -8,6 +8,12 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 IMAGE="${IMAGE:-pixel-seasons-build}"
 GRADLE_VOLUME="${GRADLE_VOLUME:-pixel-seasons-gradle}"
+# SIGNING_DIR: a folder with keystore.properties and the keystore it names, for a release-signed APK.
+SIGNING_ARGS=()
+if [ -n "${SIGNING_DIR:-}" ]; then
+  [ -f "$SIGNING_DIR/keystore.properties" ] || { echo "ERROR: no keystore.properties in $SIGNING_DIR" >&2; exit 1; }
+  SIGNING_ARGS=(-v "$SIGNING_DIR:/signing:ro" -e SEASONS_SIGNING=/signing/keystore.properties)
+fi
 TASKS=("$@")
 [ ${#TASKS[@]} -gt 0 ] || TASKS=(testReleaseUnitTest assembleRelease)
 command -v docker >/dev/null || { echo "ERROR: docker is not installed." >&2; exit 1; }
@@ -18,7 +24,7 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   docker build --platform "$PLATFORM" -t "$IMAGE" "$ROOT/docker"
 fi
 docker run --rm --platform "$PLATFORM" --user "$(id -u):$(id -g)" \
-  -v "$ROOT:/src" -v "$GRADLE_VOLUME:/gradle" -w /src \
+  -v "$ROOT:/src" -v "$GRADLE_VOLUME:/gradle" -w /src ${SIGNING_ARGS[@]+"${SIGNING_ARGS[@]}"} \
   "$IMAGE" sh ./gradlew --no-daemon --console=plain "${TASKS[@]}"
 apk="$ROOT/app/build/outputs/apk/release/app-release.apk"
 [ -f "$apk" ] && echo "APK: ${apk#"$ROOT"/} ($(wc -c < "$apk" | tr -d ' ') bytes)"

@@ -15,6 +15,16 @@ def coordinate = { String key, String fallback ->
     return v
 }
 
+// Release signing: a keystore.properties (storeFile, storePassword, keyAlias, keyPassword) named by the
+// SEASONS_SIGNING environment variable or seasons.signing in local.properties. Without one, the debug key.
+def signing = new Properties()
+def signingPath = System.getenv('SEASONS_SIGNING') ?: local.getProperty('seasons.signing')
+def signingFile = signingPath ? file(signingPath) : null
+if (signingFile != null) {
+    if (!signingFile.exists()) throw new GradleException("No signing properties at $signingPath")
+    signingFile.withInputStream { signing.load(it) }
+}
+
 android {
     namespace 'io.github.pixelseasons'
     compileSdk 34
@@ -29,13 +39,24 @@ android {
         resValue 'string', 'longitude', coordinate('seasons.lon', '10.75')
     }
 
+    signingConfigs {
+        if (signingFile != null) {
+            release {
+                storeFile new File(signingFile.parentFile, signing.getProperty('storeFile'))
+                storePassword signing.getProperty('storePassword')
+                keyAlias signing.getProperty('keyAlias')
+                keyPassword signing.getProperty('keyPassword')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
-            // Signed with your local debug key, for sideloading.
-            signingConfig signingConfigs.debug
+            // The project's release key when one is configured (see above), otherwise your local debug key.
+            signingConfig signingFile != null ? signingConfigs.release : signingConfigs.debug
         }
     }
 

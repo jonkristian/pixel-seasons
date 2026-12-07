@@ -1,6 +1,7 @@
 package io.github.pixelseasons;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
@@ -13,7 +14,7 @@ import java.util.Locale;
 /**
  * The app tile and the module card open the scene full screen. The remote explores it: Up and Down move the
  * clock an hour, Left and Right play the events, OK steps through the weather (back to yr's at the end), Back
- * leaves. From adb, extras do the same: --es at 2026-12-24T21:00 --es weather heavysnow --es event SANTA.
+ * leaves, Menu opens the settings. From adb, extras do the same: --es at 2026-12-24T21:00 --es weather heavysnow --es event SANTA.
  */
 public final class SeasonsActivity extends Activity {
     private static final String[] WEATHER = {"", "clearsky_night", "partlycloudy_day", "cloudy", "fog",
@@ -27,9 +28,10 @@ public final class SeasonsActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+        Bundle x = getIntent().getExtras();
+        Place.fromExtras(this, x);
         view = new SeasonsView(this);
         setContentView(view);
-        Bundle x = getIntent().getExtras();
         if (x != null) {
             String at = x.getString("at");
             if (at != null) {
@@ -78,6 +80,9 @@ public final class SeasonsActivity extends Activity {
                 String s = WEATHER[weatherIndex];
                 view.setWeather(s.isEmpty() ? null : Weather.fromSymbol(s, view.weather().temp));
                 view.scene.say(s.isEmpty() ? "YR WEATHER" : view.weather().label());
+                return true;
+            case KeyEvent.KEYCODE_MENU:
+                startActivity(new Intent(this, SettingsActivity.class));
                 return true;
             default:
                 return super.onKeyDown(keyCode, event);
