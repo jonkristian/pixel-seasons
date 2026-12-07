@@ -117,7 +117,7 @@ public final class SettingsActivity extends Activity {
         col.addView(actions);
 
         TextView note = text("Place search asks Open-Meteo's geocoding service with the words you type. The weather "
-                + "comes from MET Norway (yr), every 30 minutes, for the coordinates shown above. They are kept on "
+                + "comes from MET Norway every 30 minutes, for the coordinates shown above. They are kept on "
                 + "this TV only. A new place shows from the screensaver's next start.", 14, DIM);
         note.setPadding(0, dp(28), 0, 0);
         col.addView(note);

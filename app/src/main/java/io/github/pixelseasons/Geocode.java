@@ -40,7 +40,7 @@ final class Geocode {
                 + "&language=" + URLEncoder.encode(language, StandardCharsets.UTF_8.name());
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
-            c.setRequestProperty("User-Agent", Yr.AGENT);
+            c.setRequestProperty("User-Agent", Met.AGENT);
             c.setConnectTimeout(10_000);
             c.setReadTimeout(15_000);
             if (c.getResponseCode() != 200) throw new IOException("the place search answered " + c.getResponseCode());

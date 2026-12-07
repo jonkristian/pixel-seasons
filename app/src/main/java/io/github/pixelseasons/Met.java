@@ -14,11 +14,11 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Weather from yr (MET Norway's locationforecast), fetched in the background every 30 minutes while the scene
+ * Weather from MET Norway's locationforecast, fetched in the background every 30 minutes while the scene
  * runs, and kept so the next start shows the last known sky at once. MET's terms ask for an identifying
  * User-Agent and no more than one request per place every few minutes; this stays far below that.
  */
-final class Yr {
+final class Met {
     private static final String TAG = "PixelSeasons";
     private static final long REFRESH_MS = 30 * 60_000L, STALE_MS = 6 * 3_600_000L;
     static final String AGENT = "PixelSeasons/1.0 (Android TV screensaver; +https://github.com/jonkristian/pixel-seasons)";
@@ -28,8 +28,8 @@ final class Yr {
     private volatile Weather current;
     private ScheduledExecutorService worker;
 
-    Yr(Context context, double lat, double lon) {
-        this.prefs = context.getSharedPreferences("yr", Context.MODE_PRIVATE);
+    Met(Context context, double lat, double lon) {
+        this.prefs = context.getSharedPreferences("met", Context.MODE_PRIVATE);
         this.lat = lat;
         this.lon = lon;
         // The cached weather belongs to one place: after a move it is dropped and fetched again at once.
@@ -68,7 +68,7 @@ final class Yr {
             c.setConnectTimeout(15_000);
             c.setReadTimeout(20_000);
             if (c.getResponseCode() != 200 && c.getResponseCode() != 203) {
-                Log.w(TAG, "yr answered " + c.getResponseCode());
+                Log.w(TAG, "MET answered " + c.getResponseCode());
                 return;
             }
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -81,7 +81,7 @@ final class Yr {
             prefs.edit().putString("symbol", w.symbol).putFloat("temp", (float) w.temp)
                     .putLong("at", System.currentTimeMillis()).apply();
         } catch (Exception e) {
-            Log.w(TAG, "yr fetch failed: " + e);
+            Log.w(TAG, "MET fetch failed: " + e);
         } finally {
             if (c != null) c.disconnect();
         }

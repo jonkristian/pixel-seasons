@@ -13,7 +13,7 @@ import java.util.Locale;
 
 /**
  * The app tile and the module card open the scene full screen. The remote explores it: Up and Down move the
- * clock an hour, Left and Right play the events, OK steps through the weather (back to yr's at the end), Back
+ * clock an hour, Left and Right play the events, OK steps through the weather (back to MET's at the end), Back
  * leaves, Menu opens the settings. From adb, extras do the same: --es at 2026-12-24T21:00 --es weather heavysnow --es event SANTA.
  */
 public final class SeasonsActivity extends Activity {
@@ -79,7 +79,7 @@ public final class SeasonsActivity extends Activity {
                 weatherIndex = (weatherIndex + 1) % WEATHER.length;
                 String s = WEATHER[weatherIndex];
                 view.setWeather(s.isEmpty() ? null : Weather.fromSymbol(s, view.weather().temp));
-                view.scene.say(s.isEmpty() ? "YR WEATHER" : view.weather().label());
+                view.scene.say(s.isEmpty() ? "MET WEATHER" : view.weather().label());
                 return true;
             case KeyEvent.KEYCODE_MENU:
                 startActivity(new Intent(this, SettingsActivity.class));

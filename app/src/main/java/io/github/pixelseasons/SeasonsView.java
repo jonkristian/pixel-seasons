@@ -15,7 +15,7 @@ final class SeasonsView extends View {
     private static final long FRAME_MS = 50;
 
     final Scene scene;
-    private final Yr yr;
+    private final Met met;
     private final Bitmap bitmap = Bitmap.createBitmap(Scene.W, Scene.H, Bitmap.Config.ARGB_8888);
     private final Paint paint = new Paint();
     private final Rect src = new Rect(0, 0, Scene.W, Scene.H), dst = new Rect();
@@ -34,7 +34,7 @@ final class SeasonsView extends View {
         super(context);
         Place place = Place.get(context);
         scene = new Scene(place.lat, place.lon);
-        yr = new Yr(context, place.lat, place.lon);
+        met = new Met(context, place.lat, place.lon);
         paint.setFilterBitmap(false);
         paint.setAntiAlias(false);
         setFocusable(false);
@@ -43,14 +43,14 @@ final class SeasonsView extends View {
     void start() {
         if (running) return;
         running = true;
-        yr.start();
+        met.start();
         post(tick);
     }
 
     void stop() {
         running = false;
         removeCallbacks(tick);
-        yr.stop();
+        met.stop();
     }
 
     /** Preview only: show another time of day. */
@@ -62,13 +62,13 @@ final class SeasonsView extends View {
         offsetMs = ms;
     }
 
-    /** Preview only: show this weather instead of yr's (null for yr's). */
+    /** Preview only: show this weather instead of MET's (null for MET's). */
     void setWeather(Weather w) {
         override = w;
     }
 
     Weather weather() {
-        return override != null ? override : yr.now();
+        return override != null ? override : met.now();
     }
 
     Instant now() {

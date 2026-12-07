@@ -3,7 +3,7 @@ package io.github.pixelseasons;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** What yr says the sky is doing, reduced to what the scene can draw. */
+/** What MET says the sky is doing, reduced to what the scene can draw. */
 final class Weather {
     enum Kind { CLEAR, PARTLY, CLOUDY, FOG, RAIN, SLEET, SNOW, THUNDER }
 
@@ -23,7 +23,7 @@ final class Weather {
 
     static final Weather UNKNOWN = new Weather(Kind.PARTLY, 1, Double.NaN, "");
 
-    /** yr's symbol codes: clearsky_day, lightrainshowers_night, heavysnowandthunder, fog... */
+    /** MET's symbol codes: clearsky_day, lightrainshowers_night, heavysnowandthunder, fog... */
     static Weather fromSymbol(String symbol, double temp) {
         String s = symbol == null ? "" : symbol.toLowerCase(java.util.Locale.ROOT);
         int cut = s.indexOf('_');

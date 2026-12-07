@@ -26,7 +26,7 @@ public class SeasonsTest {
         assertTrue(Sun.daylight(e) > 0.2f);
     }
 
-    @Test public void yrSymbolsBecomeKindsAndIntensities() {
+    @Test public void metSymbolsBecomeKindsAndIntensities() {
         assertEquals(Weather.Kind.CLEAR, Weather.fromSymbol("clearsky_night", 1).kind);
         assertEquals(Weather.Kind.PARTLY, Weather.fromSymbol("fair_day", 1).kind);
         assertEquals(Weather.Kind.RAIN, Weather.fromSymbol("lightrainshowers_polartwilight", 1).kind);

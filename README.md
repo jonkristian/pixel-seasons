@@ -1,7 +1,7 @@
 # Pixel Seasons
 
 A pixel-art screensaver for Android TV, Google TV and Fire TV. A red house by a Norwegian fjord, two people living
-their day, the real sun and moon for where you live, today's weather from [yr](https://www.yr.no), and a calendar
+their day, the real sun and moon for where you live, today's weather from [MET Norway](https://api.met.no), and a calendar
 full of small occasions. Now and then something strange passes through.
 
 ![Christmas Eve, with Santa over the fjord](docs/christmas-eve.png)
@@ -18,7 +18,7 @@ full of small occasions. Now and then something strange passes through.
 
 - **Light** follows the sun's real height for your location: long blue winter nights, golden hours, light summer
   nights. The windows light up when it gets dark and go out at bedtime. The chimney smokes when it is cold.
-- **Weather** comes from MET Norway's forecast (the data behind yr) every 30 minutes: rain, sleet, snow, fog,
+- **Weather** comes from MET Norway's forecast every 30 minutes: rain, sleet, snow, fog,
   clouds and thunder, plus the temperature under the clock.
 - **Seasons**: snow on the ground and a snowman in winter, green grass, sheep and a birch in leaf in summer,
   autumn colours, spring green.
@@ -76,7 +76,7 @@ Releases are built by GitHub Actions (`.github/workflows/release.yml`) from a ve
 |---|---|
 | Up / Down | One hour later / earlier |
 | Left / Right | Play the previous / next surprise |
-| OK | Next weather (rain, snow, fog, thunder…), then back to yr's |
+| OK | Next weather (rain, snow, fog, thunder…), then back to the real weather |
 | Menu | The settings |
 | Back | Leave |
 
@@ -87,12 +87,12 @@ adb shell am start -n io.github.pixelseasons/.SeasonsActivity \
   --es at 2026-12-24T21:00 --es weather heavysnow --ef temp -8 --es event SANTA
 ```
 
-`weather` takes any yr symbol code (`clearsky_night`, `lightrain`, `fog`, `rainandthunder`…). `event` is one of
+`weather` takes any MET symbol code (`clearsky_night`, `lightrain`, `fog`, `rainandthunder`…). `event` is one of
 `SANTA`, `BATS`, `UFO`, `AURORA`, `MOOSE`, `SHOOTING_STAR`, `BALLOON`, `PLANE`.
 
 ## Privacy
 
-Pixel Seasons fetches the forecast for your place from yr every 30 minutes, and looks up place names with
+Pixel Seasons fetches the forecast for your place from MET Norway every 30 minutes, and looks up place names with
 Open-Meteo when you search. Your place stays on the TV. No accounts, no tracking.
 
 ## How it is made

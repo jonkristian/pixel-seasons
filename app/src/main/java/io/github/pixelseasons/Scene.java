@@ -8,7 +8,7 @@ import java.util.Random;
 
 /**
  * The whole picture, drawn into a 320x180 pixel buffer that the view scales up six times without smoothing: a red
- * house by a fjord with two people living their day, the light from the real sun, yr's weather falling on it, the
+ * house by a fjord with two people living their day, the light from the real sun, MET's weather falling on it, the
  * season and the special days from the calendar, and now and then something odd passing through.
  */
 final class Scene {

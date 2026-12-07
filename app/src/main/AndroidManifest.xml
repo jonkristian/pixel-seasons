@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Only to fetch the weather from yr (api.met.no). Nothing else leaves the TV. -->
+    <!-- The weather from MET Norway (api.met.no), and place names from Open-Meteo while searching in the settings. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
