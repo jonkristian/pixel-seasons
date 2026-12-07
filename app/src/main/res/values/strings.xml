@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel Seasons</string>
+    <!-- latitude and longitude come from local.properties at build time: see app/build.gradle and the README. -->
+</resources>

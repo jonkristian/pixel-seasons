@@ -1,0 +1,56 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Where the sun and the weather are read for. Set yours in local.properties (never committed):
+//   seasons.lat=59.91
+//   seasons.lon=10.75
+// MET Norway asks for four decimals at most; two (about a kilometre) are plenty. Oslo when unset.
+def local = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) localFile.withInputStream { local.load(it) }
+def coordinate = { String key, String fallback ->
+    def v = local.getProperty(key, fallback).trim()
+    if (!(v ==~ /-?\d{1,3}(\.\d{1,4})?/)) throw new GradleException("$key=$v in local.properties is not a coordinate like 59.91")
+    return v
+}
+
+android {
+    namespace 'io.github.pixelseasons'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'io.github.pixelseasons'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        resValue 'string', 'latitude', coordinate('seasons.lat', '59.91')
+        resValue 'string', 'longitude', coordinate('seasons.lon', '10.75')
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            // Signed with your local debug key, for sideloading.
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // org.json is part of Android, but its unit-test stubs throw; the real one for tests.
+    testImplementation 'org.json:json:20231013'
+}
